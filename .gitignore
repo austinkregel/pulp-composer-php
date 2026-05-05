@@ -1,0 +1,36 @@
+# Virtual environments
+.venv/
+.venv-ci/
+venv/
+env/
+
+# Documentation sourced from elsewhere to help Cursor.
+.cursor/docs/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# Testing / tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Docker Compose local overrides (see docker-compose.override.example.yml)
+docker-compose.override.yml
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
