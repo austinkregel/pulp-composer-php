@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+env:
+  # Pulpcore ships pytest plugins that are not needed for this repo's tests and can
+  # break collection (e.g. aiohttp/aiodns issues on some platforms).
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install ruff
+      - run: ruff check pulp_composer tests
+      - run: ruff format --check pulp_composer tests
+
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.11"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[test]"
+      - run: pytest tests/unit -v
+
+  functional:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e ".[test]"
+      - name: Start Pulp (Docker Compose)
+        run: |
+          docker compose up --build -d
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:8080/pulp/api/v3/status/ >/dev/null; then
+              echo "Pulp is up"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Pulp failed to become ready"
+          docker compose logs --tail=80 pulp
+          exit 1
+      - name: Set admin password
+        run: docker compose exec -T pulp bash -lc 'pulpcore-manager reset-admin-password --password admin'
+      - name: Run functional tests
+        env:
+          PULP_API_BASE: http://127.0.0.1:8080
+          PULP_USER: admin
+          PULP_PASSWORD: admin
+        run: pytest tests/functional -v
+      - name: Compose logs on failure
+        if: failure()
+        run: docker compose logs --tail=200 pulp
