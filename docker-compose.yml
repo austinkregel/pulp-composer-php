@@ -1,0 +1,48 @@
+# Reproducible Pulp stack for testing pulp-composer locally.
+# Based on: https://pulpproject.org/pulp-oci-images/docs/admin/tutorials/quickstart/
+#
+# Usage:
+#   docker compose up --build -d
+#   docker compose exec pulp bash -lc 'pulpcore-manager reset-admin-password'
+#   curl -s http://127.0.0.1:8080/pulp/api/v3/status/ | jq .
+#
+# After changing plugin code, rebuild the image:
+#   docker compose build --no-cache pulp
+#
+# Optional: mount the repo read-only and reinstall without rebuilding (run as root):
+#   docker compose exec -u root pulp pip install -e /src
+#   docker compose restart pulp
+# (requires the pulp service volumes in docker-compose.override.yml — see README.)
+
+services:
+  pulp:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: pulp-composer:local
+    hostname: pulp
+    ports:
+      - "8080:80"
+    environment:
+      # Used by collectstatic / content redirects; use host-accessible URL.
+      PULP_CONTENT_ORIGIN: http://127.0.0.1:8080
+    volumes:
+      - pulp_settings:/etc/pulp
+      - pulp_storage:/var/lib/pulp
+      - pulp_pgsql:/var/lib/pgsql
+      - pulp_containers:/var/lib/containers
+      - pulp_container_build:/var/lib/pulp/.local/share/containers
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost/pulp/api/v3/status/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+
+volumes:
+  pulp_settings:
+  pulp_storage:
+  pulp_pgsql:
+  pulp_containers:
+  pulp_container_build:

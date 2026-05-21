@@ -1,0 +1,14 @@
+# Copy to docker-compose.override.yml to bind-mount this repo into the container
+# for quick `pip install -e` iterations without rebuilding the image.
+#
+#   cp docker-compose.override.example.yml docker-compose.override.yml
+#   docker compose up -d
+#   docker compose exec -u root pulp pip install -e /src
+#   docker compose restart pulp
+#
+# docker-compose automatically merges override files.
+
+services:
+  pulp:
+    volumes:
+      - .:/src:ro

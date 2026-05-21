@@ -1,0 +1,12 @@
+---
+description: pytest, Ruff, and functional API tests for pulp-composer
+globs: tests/**/*.py
+alwaysApply: false
+---
+
+# Testing pulp-composer
+
+- **Ruff**: scope checks to project code — `ruff check pulp_composer tests` and `ruff format pulp_composer tests` (exclude `.venv` / venv; see `pyproject.toml` `extend-exclude`).
+- **Pytest + Pulpcore installed**: set `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` so setuptools `pytest11` entry points from pulpcore / other Pulp packages do not load (they can break collection).
+- **Unit tests**: no live Pulp; cover `utils/metadata.py` and `utils/version_dict.py` without importing `app.models` when possible.
+- **Functional tests**: HTTP against `PULP_API_BASE` (default `http://127.0.0.1:8080`); skip if status endpoint unreachable. Pulp returns **relative** `pulp_href` values — join with base using `abs_url()` from [`tests/functional/conftest.py`](tests/functional/conftest.py). Poll tasks until `completed` / `failed`.

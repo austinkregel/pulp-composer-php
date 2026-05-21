@@ -1,0 +1,13 @@
+---
+description: Pulp 3 Composer plugin patterns for pulp_composer (models, sync, distribution)
+globs: pulp_composer/**/*.py
+alwaysApply: false
+---
+
+# pulp-composer plugin code
+
+- Follow **Pulp plugin** layout: `PulpPluginAppConfig`, models extending `Content` / `Remote` / `Repository` / `Publication` / `Distribution`, DRF viewsets, tasks dispatched from viewsets.
+- **Sync**: use `DeclarativeVersion` + a `Stage`; fetch Composer v2 `packages.json` and `p2/*.json`; handle minified metadata via `expand_minified_versions` in [`pulp_composer/app/utils/metadata.py`](pulp_composer/app/utils/metadata.py).
+- **Pure JSON helpers** (no Django/aiohttp import chain): put reusable builders in [`pulp_composer/app/utils/`](pulp_composer/app/utils/) (e.g. `composer_version_dict` in `version_dict.py`); keep `models.py` for ORM + `content_handler` only.
+- **Distribution**: `ComposerDistribution.content_handler` serves `packages.json` and `p2/{package}.json` / `~dev.json`; return `aiohttp.web.json_response` with `status=404` for missing Composer metadata; return `None` for non-metadata paths so pass-through can serve artifacts.
+- **Migrations**: align `dependencies` with the target `pulpcore` `core` migration on the deployment; regenerate with `pulpcore-manager makemigrations` in a configured Pulp env when models change.

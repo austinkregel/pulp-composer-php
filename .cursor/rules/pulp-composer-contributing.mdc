@@ -1,0 +1,10 @@
+---
+description: Pulp Project contribution expectations including AI disclosure in commits
+alwaysApply: true
+---
+
+# Contributing and AI-assisted work
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening PRs or pushing substantive changes.
+- **Commit messages** must disclose AI use when applicable, e.g. `Assisted-by: <Tool>` or `Generated-by: <Tool>`, and explain the change if the diff alone is unclear.
+- Contributors are **responsible** for submitted content; **human review** is required before merge. Third-party / copyrighted material needs **documented permission** (license, public domain, etc.) per CONTRIBUTING.md.

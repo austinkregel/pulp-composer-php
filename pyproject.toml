@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools >= 40.8.0", "wheel >= 0.29.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pulp-composer"
+version = "0.1.0"
+description = "Pulp plugin for Composer / PHP package repositories"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "GPL-2.0-or-later"
+license-files = ["LICENSE"]
+dependencies = [
+  "pulpcore>=3.50.0,<3.120",
+]
+classifiers = [
+  "Framework :: Django",
+  "Programming Language :: Python :: 3",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=7.4.0",
+  "requests>=2.28.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/austinkregel/pulp-composer-php"
+Repository = "https://github.com/austinkregel/pulp-composer-php"
+
+[project.entry-points."pulpcore.plugin"]
+pulp_composer = "pulp_composer:default_app_config"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["pulp_composer*"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["**/migrations/*.py", ".venv", ".venv-ci", "build", "dist"]
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.ruff.lint.isort]
+known-third-party = ["pulpcore", "django", "rest_framework"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+markers = [
+  "functional: integration tests against a running Pulp (Docker)",
+]
+addopts = "-ra"

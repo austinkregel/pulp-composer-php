@@ -1,0 +1,11 @@
+---
+description: Docker image and Compose for pulp/pulp + pulp-composer
+globs: docker/**,docker-compose*.yml
+alwaysApply: false
+---
+
+# Pulp single-container + custom plugin image
+
+- **Do not** end the plugin `Dockerfile` with `USER pulp` (or any non-root default) if the base image uses **s6** (`/init`). The init system must start as **root** to create DB encryption keys, initialize Postgres, and fix permissions; s6 drops privileges for worker processes. Our [`docker/Dockerfile`](docker/Dockerfile) installs the plugin as `root` and leaves the default user as root for runtime.
+- Install the plugin with **`pip install . --no-deps`** (non-editable) if the build tree is deleted afterward; **`-e` + `rm -rf` build dir** breaks imports.
+- **Compose**: document `PULP_CONTENT_ORIGIN` to match the host URL (e.g. `http://127.0.0.1:8080`). Volumes persist settings, DB, and storage across restarts.
